@@ -1,0 +1,67 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+model College {
+  id             String   @id @default(uuid())
+  name           String
+  slug           String   @unique
+  location       String
+  state          String
+  city           String
+  fees           Float    // Average annual fees in INR
+  rating         Float    // Aggregate rating (out of 5)
+  type           String   // "Public" | "Private"
+  established    Int
+  nirfRank       Int?
+  bannerImage    String
+  logoImage      String
+  overview       String
+  medianPackage  Float    // in LPA (e.g. 10.5)
+  highestPackage Float    // in LPA (e.g. 48.0)
+  topRecruiters  String   // Comma-separated list (e.g. "Google, Microsoft, Amazon")
+  courses        Course[]
+  cutoffs        Cutoff[]
+  reviews        Review[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Course {
+  id        String   @id @default(uuid())
+  name      String   // e.g. "B.Tech Computer Science & Engineering"
+  degree    String   // "B.Tech", "M.Tech", "MBA", "B.Sc", etc.
+  duration  String   // e.g. "4 Years"
+  fees      Float    // Annual fees in INR
+  seats     Int
+  collegeId String
+  college   College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+}
+
+model Cutoff {
+  id          String   @id @default(uuid())
+  exam        String   // "JEE Main", "JEE Advanced", "CAT", "NEET", etc.
+  branch      String   // e.g. "Computer Science & Engineering"
+  category    String   // "General", "OBC", "SC", "ST", "EWS"
+  quota       String   // "AI" (All India), "HS" (Home State)
+  gender      String   @default("Neutral") // "Neutral", "Female-only"
+  cutoffRank  Int      // Closing Rank
+  year        Int      // e.g. 2025
+  collegeId   String
+  college     College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  author    String
+  rating    Int      // 1 to 5
+  comment   String
+  collegeId String
+  college   College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
